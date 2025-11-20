@@ -3,9 +3,24 @@ const addButton = document.getElementById("addButton");
 const taskList = document.getElementById("taskList");
 const errorMessage = document.getElementById("errorMessage");
 const prioritySelect = document.getElementById("prioritySelect");
+const searchInput = document.getElementById("searchInput");
+const priorityFilter = document.getElementById("priorityFilter");
 
 // Load tasks from localStorage when page loads
-document.addEventListener("DOMContentLoaded", loadTasks);
+document.addEventListener("DOMContentLoaded", () => {
+    loadTasks();
+
+    // hook up name search
+    if (searchInput) {
+        searchInput.addEventListener('input', () => applyFilters());
+    }
+
+    // hook up priority dropdown
+    if (priorityFilter) {
+        priorityFilter.value = 'all';
+        priorityFilter.addEventListener('change', () => applyFilters());
+    }
+});
 
 addButton.addEventListener("click", addTask);
 
@@ -28,6 +43,9 @@ function addTask() {
     saveTask(task);
 
     taskInput.value = "";
+
+    // Re-apply filters to keep view consistent
+    applyFilters();
 }
 
 function addTaskToDOM(task) {
@@ -62,6 +80,9 @@ taskTextElement.addEventListener("dblclick", () => {
 });
 
     taskList.appendChild(li);
+
+    // After inserting, apply current filters so the new task shows/hidden appropriately
+    applyFilters();
 }
 
 function saveTask(task) {
@@ -85,6 +106,9 @@ function updateLocalStorage() {
         });
     });
     localStorage.setItem("tasks", JSON.stringify(tasks));
+
+    // Ensure the visible list respects the active filters after updates
+    applyFilters();
 }
 
 taskInput.addEventListener("keypress", (e) => {
@@ -141,4 +165,23 @@ function saveEdit(input) {
 
     input.replaceWith(span);
     updateLocalStorage();
+}
+
+
+// Filtering: by name substring (case-insensitive) and by priority
+function applyFilters() {
+    const query = (searchInput && searchInput.value) ? searchInput.value.trim().toLowerCase() : "";
+    const selectedPriority = (priorityFilter && priorityFilter.value) ? priorityFilter.value : 'all';
+
+    document.querySelectorAll('.task').forEach(li => {
+        const textEl = li.querySelector('.task-text');
+        const priorityEl = li.querySelector('.priority');
+        const text = textEl ? textEl.innerText.toLowerCase() : '';
+        const priority = priorityEl ? priorityEl.classList[1] : '';
+
+        const matchesName = query === '' || text.includes(query);
+        const matchesPriority = selectedPriority === 'all' || priority === selectedPriority;
+
+        li.style.display = (matchesName && matchesPriority) ? '' : 'none';
+    });
 }

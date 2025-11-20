@@ -8,29 +8,26 @@ body {
     padding-top: 50px;
 }
 
-.container {
-    background: #fff;
-    width: 350px;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-}
-
-h1 {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.input-section {
+.filter-section {
     display: flex;
     gap: 10px;
+    align-items: center;
+    margin-top: 15px;
 }
 
-#taskInput {
+#searchInput {
     flex: 1;
-    padding: 10px;
+    padding: 8px;
     border-radius: 5px;
     border: 1px solid #ccc;
+}
+
+#priorityFilter {
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    background: white;
+    cursor: pointer;
 }
 
 #addButton {
@@ -48,7 +45,7 @@ h1 {
 
 #taskList {
     list-style: none;
-    padding: 0;
+    padding: 10;
     margin-top: 20px;
 }
 
